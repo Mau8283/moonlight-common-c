@@ -1026,6 +1026,7 @@ void LiRequestIdrFrame(void);
 #define LI_FF_PEN_TOUCH_EVENTS        0x01 // LiSendTouchEvent()/LiSendPenEvent() supported
 #define LI_FF_CONTROLLER_TOUCH_EVENTS 0x02 // LiSendControllerTouchEvent() supported
 #define LI_FF_HOST_CURSOR             0x00010000 // Vibeshine extension: LiSetHostCursorCallbacks()/LiSendHostCursorControl()
+#define LI_FF_ADAPTIVE_BITRATE        0x00020000 // LumenBox extension: LiSendBitrateRequest()
 uint32_t LiGetHostFeatureFlags(void);
 
 // Vibeshine extension: client-side cursor. A host that sets LI_FF_HOST_CURSOR reports
@@ -1081,6 +1082,11 @@ void LiSetHostCursorCallbacks(ConnListenerHostCursorState stateCallback, ConnLis
 #define LI_HOST_CURSOR_CONTROL_SUBSCRIBE    0x01
 #define LI_HOST_CURSOR_CONTROL_CLIENT_DRAWS 0x02
 int LiSendHostCursorControl(uint8_t flags, uint32_t resendShapeId);
+
+// Asks the host to change the video bitrate during the session (adaptive bitrate), in the same
+// terms as StreamConfiguration.bitrate. The host never goes above the negotiated bitrate.
+// Fails unless the host set LI_FF_ADAPTIVE_BITRATE.
+int LiSendBitrateRequest(uint32_t bitrateKbps);
 
 #ifdef __cplusplus
 }

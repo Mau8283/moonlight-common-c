@@ -1850,6 +1850,35 @@ int LiSendHostCursorControl(uint8_t flags, uint32_t resendShapeId) {
     return 0;
 }
 
+#define ML_BITRATE_REQUEST_TYPE 0x5613
+
+int LiSendBitrateRequest(uint32_t bitrateKbps) {
+    uint8_t payload[8];
+
+    if (!(SunshineFeatureFlags & LI_FF_ADAPTIVE_BITRATE) || bitrateKbps == 0 || peer == NULL || stopping) {
+        return -1;
+    }
+
+    // u16 version, u16 reserved, u32 kbps (little-endian)
+    payload[0] = 1; payload[1] = 0; payload[2] = 0; payload[3] = 0;
+    payload[4] = (uint8_t)bitrateKbps;
+    payload[5] = (uint8_t)(bitrateKbps >> 8);
+    payload[6] = (uint8_t)(bitrateKbps >> 16);
+    payload[7] = (uint8_t)(bitrateKbps >> 24);
+    if (!sendMessageAndForget(ML_BITRATE_REQUEST_TYPE,
+                              sizeof(payload),
+                              payload,
+                              CTRL_CHANNEL_GENERIC,
+                              ENET_PACKET_FLAG_RELIABLE,
+                              false)) {
+        Limelog("Bitrate request: Transaction failed: %d
+", (int)LastSocketError());
+        return LastSocketFail();
+    }
+
+    return 0;
+}
+
 static void confirmLongtermReferenceFrame(uint32_t frameIndex) {
     LC_ASSERT(isReferenceFrameInvalidationEnabled());
 
