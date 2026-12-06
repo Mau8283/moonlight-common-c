@@ -1871,8 +1871,7 @@ int LiSendBitrateRequest(uint32_t bitrateKbps) {
                               CTRL_CHANNEL_GENERIC,
                               ENET_PACKET_FLAG_RELIABLE,
                               false)) {
-        Limelog("Bitrate request: Transaction failed: %d
-", (int)LastSocketError());
+        Limelog("Bitrate request: Transaction failed: %d\n", (int)LastSocketError());
         return LastSocketFail();
     }
 
