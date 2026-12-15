@@ -269,8 +269,8 @@ static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
     err = 0;
 
     if (IS_SUNSHINE()) {
-        // Send client feature flags to Sunshine hosts
-        uint32_t moonlightFeatureFlags = ML_FF_FEC_STATUS | ML_FF_SESSION_ID_V1;
+        // Send client feature flags to Sunshine hosts (including moonlight-mic capability)
+        uint32_t moonlightFeatureFlags = ML_FF_FEC_STATUS | ML_FF_SESSION_ID_V1 | ML_FF_MIC_INPUT;
         snprintf(payloadStr, sizeof(payloadStr), "%" PRIu32, moonlightFeatureFlags);
         err |= addAttributeString(&optionHead, "x-ml-general.featureFlags", payloadStr);
 

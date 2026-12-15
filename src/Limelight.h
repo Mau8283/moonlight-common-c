@@ -1025,6 +1025,7 @@ void LiRequestIdrFrame(void);
 // This function returns any extended feature flags supported by the host.
 #define LI_FF_PEN_TOUCH_EVENTS        0x01 // LiSendTouchEvent()/LiSendPenEvent() supported
 #define LI_FF_CONTROLLER_TOUCH_EVENTS 0x02 // LiSendControllerTouchEvent() supported
+#define SS_FF_MIC_INPUT               0x0100 // Host supports mic-audio input (SS_MIC_OPUS_PTYPE 0x5510)
 #define LI_FF_HOST_CURSOR             0x00010000 // Vibeshine extension: LiSetHostCursorCallbacks()/LiSendHostCursorControl()
 #define LI_FF_ADAPTIVE_BITRATE        0x00020000 // LumenBox extension: LiSendBitrateRequest()
 uint32_t LiGetHostFeatureFlags(void);
@@ -1087,6 +1088,11 @@ int LiSendHostCursorControl(uint8_t flags, uint32_t resendShapeId);
 // terms as StreamConfiguration.bitrate. The host never goes above the negotiated bitrate.
 // Fails unless the host set LI_FF_ADAPTIVE_BITRATE.
 int LiSendBitrateRequest(uint32_t bitrateKbps);
+
+// Sends a single Opus-encoded microphone audio frame to the host via the existing
+// AES-GCM encrypted control tunnel as a SS_MIC_OPUS_PTYPE (0x5510) packet.
+#define LI_MIC_MAX_OPUS_BYTES 1500
+int LiSendMicAudioFrame(const unsigned char* opusData, int opusLen, uint16_t seqNumber);
 
 #ifdef __cplusplus
 }
