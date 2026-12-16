@@ -934,6 +934,12 @@ static bool sendMessageEnet(short ptype, unsigned int paylen, const void* payloa
 
     // Always use channel 0 for GFE and if the requested channel exceeds
     // the peer's supported channel count.
+    if (peer == NULL || client == NULL) {
+        PltUnlockMutex(&enetMutex);
+        enet_packet_destroy(enetPacket);
+        return false;
+    }
+
     if (!IS_SUNSHINE() || channelId >= peer->channelCount) {
         channelId = 0;
     }
@@ -2032,7 +2038,16 @@ void flushInputOnControlStream(void) {
 // Called by the mic stream to send a single mic audio frame unsequenced.
 // Returns 0 on success, -1 on failure.
 int sendMicPacketOnControlStream(const void* data, int length) {
-    if (length <= 0) {
+    bool connected;
+
+    if (length <= 0 || AppVersionQuad[0] < 5 || !IS_SUNSHINE()) {
+        return -1;
+    }
+
+    PltLockMutex(&enetMutex);
+    connected = !stopping && peer != NULL && peer->state == ENET_PEER_STATE_CONNECTED;
+    PltUnlockMutex(&enetMutex);
+    if (!connected) {
         return -1;
     }
 
